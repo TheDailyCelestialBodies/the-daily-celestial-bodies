@@ -228,7 +228,7 @@ const $=s=>document.querySelector(s), reduce=matchMedia('(prefers-reduced-motion
 const logo=$('#logo'), lw=$('#lw');
 $('#navlogo').src=logo.src;
 // ---- set real URLs here, keys match the data-link names in the HTML ----
-const LINKS={};  // e.g. {youtube:'https://youtube.com/...',linkedin:'https://linkedin.com/in/...'}
+const LINKS={youtube:'https://www.youtube.com/@The_DCB',instagram:'https://www.instagram.com/the.daily.celestial.bodies/',reddit:'https://www.reddit.com/user/DangerousData3514/'};
 document.querySelectorAll('[data-link]').forEach(a=>{const u=LINKS[a.dataset.link];if(u){a.href=u;a.target='_blank';a.rel='noopener'}else a.addEventListener('click',e=>e.preventDefault())});
 
 gsap.registerPlugin(ScrollTrigger);
