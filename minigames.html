@@ -118,7 +118,7 @@ gsap.ticker.add(()=>{const t=(performance.now()-T0)/1000,p=scrollY/Math.max(1,do
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=.5-e.clientY/innerHeight;lx=e.clientX;ly=e.clientY;const o=overP(lx,ly);$('#spacer').style.cursor=o>=0?'pointer':'';if(o>=0)showPop(o);else if(popOn)hidePop()});
 
 // ---- hover any planet: "Enter World?" pop-up above its name tag ----
-const WORLDS={1:'',2:'',3:'',4:'',5:'',6:'',7:''}; /* Add each world URL when it is available. */
+const WORLDS={1:'exoplanet-world-1.html',2:'',3:'',4:'',5:'',6:'',7:''}; /* Add each world URL when it is available. */
 const pop=$('#enter'),popP=pop.querySelector('p'),rc=new THREE.Raycaster(),mv=new THREE.Vector2(),tmp=new THREE.Vector3();
 let popOn=false,pinned=false,overPop=false,hideT=null,lx=-1,ly=-1,curIdx=0;
 gsap.set(pop,{xPercent:-50,yPercent:-100,transformOrigin:'50% 100%',opacity:0});

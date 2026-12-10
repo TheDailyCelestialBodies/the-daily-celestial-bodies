@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Constellation Connections | The Daily Celestial Bodies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--night:#050824;--gold:#d8b878;--pearl:#ece7dc;--mist:#a9b3de;--line:rgba(216,184,120,.35);--serif:"Cormorant Garamond","Palatino Linotype",Georgia,serif;--sans:"Jost","Helvetica Neue",Arial,sans-serif;box-sizing:border-box}
+html{color-scheme:dark;scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font-family:var(--sans);color:var(--pearl);background:#03051a}
+#scene{position:fixed;inset:0;display:block;touch-action:manipulation}
+[hidden]{display:none!important}
+.btn{display:inline-block;font-family:var(--sans);font-weight:500;font-size:1rem;letter-spacing:.04em;text-decoration:none;color:var(--gold);border:1px solid var(--gold);border-radius:99px;padding:.8em 1.8em;background:rgba(5,8,36,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .4s,color .4s,transform .5s cubic-bezier(.3,1.6,.5,1);cursor:pointer}
+.btn:hover{background:var(--gold);color:var(--night);transform:translateY(-3px)}
+.btn.sm{padding:.4em 1.1em;font-size:.85rem}
+.btn.solid{background:var(--gold);color:var(--night)}.btn.solid:hover{background:var(--pearl)}
+.btn[disabled]{opacity:.55;cursor:default;transform:none}
+:focus-visible{outline:2px solid var(--pearl);outline-offset:4px}
+.back{position:fixed;top:calc(1rem + env(safe-area-inset-top,0px));left:4vw;z-index:50}
+.skip{position:fixed;top:calc(1rem + env(safe-area-inset-top,0px));right:4vw;z-index:50}
+.ctl{visibility:hidden;opacity:0;transition:opacity 1.4s,visibility 0s 1.4s}
+.ctl.show{visibility:visible;opacity:1;transition:opacity 1.4s}
+.title{position:fixed;left:0;right:0;top:15vh;text-align:center;z-index:10;pointer-events:none;text-shadow:0 2px 28px rgba(3,5,26,.95);padding:0 6vw}
+.kick{font-family:var(--serif);font-style:italic;font-weight:600;font-size:clamp(1.3rem,3vw,1.9rem);color:var(--gold);margin:0 0 .2rem}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(2.6rem,8.5vw,5.8rem);line-height:1.02;margin:0}
+.hint{position:fixed;left:0;right:0;top:36vh;text-align:center;z-index:10;pointer-events:none;font-family:var(--serif);font-style:italic;font-weight:600;font-size:clamp(1.3rem,3vw,1.8rem);color:var(--pearl);text-shadow:0 2px 20px rgba(3,5,26,.95);margin:0}
+/* settings bar */
+.bar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;max-width:94vw;top:calc(1rem + env(safe-area-inset-top,0px));z-index:20;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.6rem 1rem;padding:.55rem 1.2rem;background:rgba(5,8,36,.72);border:1px solid var(--line);border-radius:32px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 40px rgba(0,0,0,.45);font-size:.95rem}
+.bar label{font-weight:500}
+.bar input[type=range]{width:150px;accent-color:var(--gold);cursor:pointer}
+.bar output{min-width:2ch;text-align:center;font-family:var(--serif);font-weight:700;font-size:1.35rem;color:var(--gold)}
+.bar .count{color:var(--mist)}.bar .count b{color:var(--pearl);font-weight:600}
+/* cards + wallet */
+.cardov,.walov{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(3,5,26,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ccard,.wal{position:relative;text-align:center;background:linear-gradient(160deg,rgba(30,45,130,.94),rgba(8,12,50,.97));border:1px solid var(--gold);border-radius:28px;box-shadow:0 30px 90px rgba(0,0,0,.65),0 0 60px rgba(216,184,120,.25);max-height:94vh;overflow:auto}
+.ccard{width:min(94vw,440px);padding:1.5rem 1.4rem 1.5rem}
+.cardov.pop .ccard{animation:cardIn .8s cubic-bezier(.2,1.3,.4,1)}
+.cardov.pop::before{content:"";position:fixed;inset:0;background:radial-gradient(circle,#fff6df,rgba(255,246,223,0) 70%);animation:flash .9s ease-out forwards;pointer-events:none}
+@keyframes cardIn{0%{transform:scale(.4) rotateY(90deg);filter:brightness(3)}55%{transform:scale(1.06) rotateY(0);filter:brightness(1.8)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+.ck{font-family:var(--serif);font-style:italic;font-weight:600;font-size:1.5rem;color:var(--gold);margin:0 0 .8rem}
+.art canvas{width:100%;height:auto;display:block;border-radius:16px;border:1px solid var(--line)}
+.nl{display:block;font-family:var(--serif);font-weight:700;font-size:1.35rem;margin:1.1rem 0 .6rem}
+.ccard input{width:100%;padding:.8em 1.1em;border-radius:99px;border:1px solid var(--gold);background:rgba(5,8,36,.7);color:var(--pearl);font:500 1rem var(--sans);text-align:center}
+.ccard input::placeholder{color:var(--mist)}
+.err{min-height:1.4em;margin:.5rem 0 .4rem;font-size:.9rem;color:#ffb3a3}
+.cname{font-family:var(--serif);font-weight:700;font-size:clamp(1.8rem,6vw,2.4rem);line-height:1.05;margin:1rem 0 .2rem}
+.sub{color:var(--mist);font-size:.95rem;margin:0 0 1rem}
+.real{margin:1rem 0 0;padding:.6rem .9rem;border:1px dashed var(--gold);border-radius:14px;font-size:.95rem;color:var(--pearl)}
+.real b{color:var(--gold)}
+.x{position:absolute;top:.6rem;right:.8rem;background:none;border:0;color:var(--pearl);font-size:1.8rem;line-height:1;cursor:pointer;padding:.2rem .5rem;z-index:2}
+.wal{width:min(96vw,860px);padding:1.8rem 1.4rem 1.6rem}
+.wal h2{font-family:var(--serif);font-weight:700;font-size:clamp(2rem,6vw,3rem);margin:0 0 .2rem}
+.walsum{color:var(--mist);margin:0 0 1.2rem}.walsum b{color:var(--gold);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem}
+.mini{background:rgba(5,8,36,.6);border:1px solid var(--line);border-radius:18px;padding:.6rem .6rem .8rem}
+.mini canvas{width:100%;height:auto;display:block;border-radius:12px}
+.mini h3{font-family:var(--serif);font-weight:700;font-size:1.25rem;margin:.5rem 0 .1rem;word-break:break-word}
+.mini p{margin:0;font-size:.82rem;color:var(--gold)}
+.empty{color:var(--mist);margin:1rem 0}
+@media(max-width:1400px){.bar{top:calc(4.6rem + env(safe-area-inset-top,0px))}.title{top:12rem}.hint{top:40vh}}
+@media(prefers-reduced-motion:reduce){.btn,.ctl{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="scene" role="img" aria-label="Constellation Connections: a character stands on the surface of ExoPlanet-1 looking up at a night sky. Click stars to connect them into constellations."></canvas>
+<a class="btn back" id="back" href="minigames.html">Back to Minigames</a>
+<button class="btn skip" id="skip" type="button">Skip</button>
+<div class="title ctl" id="title"><p class="kick">ExoPlanet-1</p><h1>Constellation Connections</h1></div>
+
+<div class="bar ctl" id="bar" role="group" aria-label="Game settings">
+ <label for="nstars">Stars per constellation</label>
+ <input type="range" id="nstars" min="2" max="12" step="1" value="5">
+ <output id="nval" for="nstars">5</output>
+ <span class="count">Completed: <b id="ccount">0</b></span>
+ <button class="btn sm" id="walBtn" type="button">Wallet <b id="walCnt">0</b></button>
+ <button class="btn sm" id="clear" type="button">Clear sky</button>
+ <button class="btn sm" id="replay" type="button">Replay intro</button>
+</div>
+<p class="hint ctl" id="hint">Click the stars to connect them</p>
+
+<div class="cardov" id="cardov" hidden>
+ <div class="ccard" id="ccard" role="dialog" aria-modal="true" aria-labelledby="cardKick">
+  <button class="x" id="cardX" type="button" aria-label="Close">&times;</button>
+  <p class="ck" id="cardKick">New constellation found!</p>
+  <div class="art"><canvas id="cardArt" width="560" height="400"></canvas></div>
+  <div id="cardNew">
+   <label class="nl" for="cardName">Name this constellation:</label>
+   <input id="cardName" type="text" maxlength="28" autocomplete="off" placeholder="Type a name...">
+   <p class="err" id="cardErr" role="alert"></p>
+   <button class="btn solid" id="cardSave" type="button">Save &amp; add to wallet</button>
+  </div>
+  <div id="cardKnown" hidden>
+   <h2 class="cname" id="cardTitle"></h2>
+   <p class="sub" id="cardSub"></p>
+   <button class="btn solid" id="cardAdd" type="button">Add to wallet</button>
+  </div>
+  <p class="real" id="cardReal" hidden></p>
+ </div>
+</div>
+<div class="walov" id="walov" hidden>
+ <div class="wal" role="dialog" aria-modal="true" aria-label="Your wallet">
+  <button class="x" id="walX" type="button" aria-label="Close">&times;</button>
+  <h2>Your wallet</h2>
+  <p class="walsum"><b id="walN">0</b> <span id="walW">cards</span> &middot; <b id="walP">0</b> points</p>
+  <div class="grid" id="walGrid"></div>
+  <p class="empty" id="walEmpty">No cards yet. Connect stars to discover constellations!</p>
+ </div>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s),cv=$('#scene'),cx=cv.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ===== SAME STAR MAP AS THE REST OF THE SITE =====
+   index.html and minigames.html build their stars with this exact seed and order,
+   so the sky here is the same pattern as the background stars. Keep these two lines in sync. */
+const rnd=(a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(20261207);
+const stars=[];for(let i=0;i<600;i++){const x=(rnd()-.5)*50,y=-rnd()*85+6,z=-6-rnd()*25;stars.push({u:(x+25)/50,v:(6-y)/85,d:(-z-6)/25,ph:i*2.399})}
+
+let W,H;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';cx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+
+// soft glow sprite for bright stars and constellation points
+const glow=document.createElement('canvas');glow.width=glow.height=48;
+{const g=glow.getContext('2d'),r=g.createRadialGradient(24,24,0,24,24,24);r.addColorStop(0,'rgba(255,244,214,.95)');r.addColorStop(.3,'rgba(246,226,176,.4)');r.addColorStop(1,'rgba(216,184,120,0)');g.fillStyle=r;g.fillRect(0,0,48,48)}
+
+/* ===== GROUND COLOUR: change this one value to recolour the grass (blue, like the planet surface) ===== */
+const GRASS_COLOR='#2c4bb0';
+const BASE=[1,3,5].map(i=>parseInt(GRASS_COLOR.slice(i,i+2),16));
+function mx(a,b,t,s){return 'rgb('+[0,1,2].map(i=>Math.max(0,Math.min(255,Math.round((a[i]*(1-t)+b[i]*t)*s)))).join(',')+')'}
+function mkrng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let rows=null,rowKey='';
+function buildRows(){const g=mkrng(77),sc=Math.max(.8,Math.min(W,H)/700),n=8,out=[];
+ for(let i=0;i<n;i++){const d=.02+.96*Math.pow(i/(n-1),1.6),bh=(7+d*52)*sc,bw=(1.4+d*3.4)*sc,sp=(3.2+d*9)*sc,bl=[];
+  for(let x=-10;x<W+10;x+=sp*(.7+g()*.6))bl.push({x:x,h:.6+g()*.8,w:.7+g()*.6,ph:g()*6});
+  out.push({d:d,bh:bh,bw:bw,b:bl,col:mx(BASE,[70,130,230],.3*(1-d),.95-.5*d)})}
+ return out}
+function drawRow(i,horizon,gh,curve,tw){const r=rows[i];cx.fillStyle=r.col;cx.beginPath();
+ for(const b of r.b){const x=b.x,y=horizon+gh*r.d+curve(x)*(1-r.d*.85),h=r.bh*b.h,wd=r.bw*b.w,
+  gust=Math.pow(Math.max(0,Math.sin(x*.004-tw*1.1)),2)*.32,
+  bend=(Math.sin(x*.011-tw*1.9+i*.8+b.ph*.3)*.26+Math.sin(x*.0035-tw*.7)*.2+.12+gust)*h;
+  cx.moveTo(x-wd,y);cx.quadraticCurveTo(x-wd*.4+bend*.45,y-h*.6,x+bend,y-h);cx.quadraticCurveTo(x+wd*.4+bend*.55,y-h*.6,x+wd,y)}
+ cx.fill()}
+
+const T_TILT0=1.6,T_TILT1=10.5,T_TITLE=8,T_TITLE_OFF=14.5,T_END=12;
+let t=reduce?T_END+1:0,titleOn=false,endOn=false,shoot=[],nextShoot=4.4,last=performance.now();
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+
+/* ===== GAME: CONSTELLATION CONNECTIONS ===== */
+let limit=5;try{const v=+localStorage.getItem('dcb_cc_n');if(v>=2&&v<=12)limit=v}catch(e){}
+const cons=[];let cur=null,completed=0,hov=-1,hintOn=true;const G={horizon:0},X=new Float32Array(600),Y=new Float32Array(600),hl={};
+$('#nstars').value=limit;$('#nval').textContent=limit;
+function nearest(mx,my){if(t<T_TILT1+.3||modalOpen())return -1;let best=-1,bd=56*56;
+ for(let i=0;i<stars.length;i++){const x=X[i],y=Y[i];if(y<10||y>G.horizon-8||x<0||x>W)continue;const d=(x-mx)*(x-mx)+(y-my)*(y-my);if(d<bd){bd=d;best=i}}
+ return best}
+function finishCur(){cur.done=true;cur.dt=t;completed++;$('#ccount').textContent=completed;onComplete(cur)}
+function addNode(i){if(!cur||cur.done){cur={n:[],done:false};cons.push(cur)}
+ if(cur.n.some(n=>n.i===i))return;cur.n.push({i:i,b:t});
+ if(hintOn){hintOn=false;$('#hint').classList.remove('show')}
+ if(cur.n.length>=limit)finishCur()}
+function clearSky(){cons.length=0;cur=null;completed=0;$('#ccount').textContent=0}
+cv.addEventListener('click',e=>{const i=nearest(e.clientX,e.clientY);if(i>=0)addNode(i)});
+cv.addEventListener('pointermove',e=>{hov=nearest(e.clientX,e.clientY);cv.style.cursor=hov>=0?'pointer':''});
+$('#nstars').addEventListener('input',e=>{limit=+e.target.value;$('#nval').textContent=limit;try{localStorage.setItem('dcb_cc_n',limit)}catch(er){}
+ if(cur&&!cur.done&&cur.n.length>=limit)finishCur()});
+$('#clear').addEventListener('click',clearSky);
+
+const elastic=x=>x<=0?0:x>=1?1:Math.pow(2,-10*x)*Math.sin((x*10-.75)*2.0944)+1;
+function drawCons(dt){cx.lineCap='round';
+ // hover glow (same soft glow as the home page stars)
+ if(hov>=0)hl[hov]=Math.min(1,(hl[hov]||0)+dt*7);
+ for(const k in hl){if(+k!==hov){hl[k]-=dt*4;if(hl[k]<=0){delete hl[k];continue}}
+  const v=hl[k],i=+k,gs=16+26*v;cx.globalAlpha=.95*v;cx.drawImage(glow,X[i]-gs/2,Y[i]-gs/2,gs,gs);cx.fillStyle='#fff6df';cx.beginPath();cx.arc(X[i],Y[i],1.4+1.6*v,0,6.28);cx.fill()}
+ cx.globalAlpha=1;
+ for(const c of cons){for(let j=0;j<c.n.length;j++){const n=c.n[j],x=X[n.i],y=Y[n.i],age=t-n.b;
+  if(j>0){const p=c.n[j-1].i,px=X[p],py=Y[p],pr=clamp(age/.5);cx.strokeStyle='rgba(240,212,150,.92)';cx.lineWidth=1.7;cx.shadowColor='rgba(216,184,120,.9)';cx.shadowBlur=8;cx.beginPath();cx.moveTo(px,py);cx.lineTo(px+(x-px)*pr,py+(y-py)*pr);cx.stroke();cx.shadowBlur=0}
+  // click: glow pops in with an elastic bounce, like the home page
+  const pulse=c.done?Math.max(0,1-(t-c.dt)/1.4):0,gs=(36+5*Math.sin(t*2+j))*elastic(age/1.2)*(1+pulse*.9);
+  if(gs>0){cx.globalAlpha=.95;cx.drawImage(glow,x-gs/2,y-gs/2,gs,gs);cx.globalAlpha=1;cx.fillStyle='#fff6df';cx.beginPath();cx.arc(x,y,Math.min(3.2,age*10),0,6.28);cx.fill()}}}}
+
+
+/* ===== REAL CONSTELLATIONS (for bonus points) =====
+   Each is a path of stars as [right ascension (hours), declination (degrees)].
+   A card whose shape looks very like one of these earns points. Add more here if you like. */
+const REAL=[
+ {name:'The Big Dipper',base:100,n:7,proj:'flat',s:[[13.792,49.31],[13.399,54.93],[12.900,55.96],[12.257,57.03],[11.897,53.69],[11.031,56.38],[11.062,61.75]]},
+ {name:'Cassiopeia',base:100,n:5,proj:'flat',s:[[0.153,59.15],[0.675,56.54],[0.945,60.72],[1.430,60.24],[1.907,63.67]]},
+ {name:'The Southern Cross',base:120,n:4,proj:'flat',s:[[12.443,-63.10],[12.795,-59.69],[12.519,-57.11],[12.252,-58.75]]},
+ {name:'The Little Dipper',base:100,n:7,proj:'polar',s:[[2.530,89.26],[17.536,86.59],[16.766,82.04],[15.734,77.79],[16.292,75.76],[15.345,71.83],[14.845,74.16]]},
+ {name:'Orion',base:150,n:7,proj:'flat',s:[[5.919,7.41],[5.419,6.35],[5.533,-0.30],[5.603,-1.20],[5.679,-1.94],[5.796,-9.67],[5.242,-8.20]]}];
+function proj(c){const r=c.s;if(c.proj==='polar')return r.map(q=>{const R=90-q[1],th=q[0]*15*Math.PI/180;return[R*Math.cos(th),R*Math.sin(th)]});const cs=Math.cos(r.reduce((a,q)=>a+q[1],0)/r.length*Math.PI/180);return r.map(q=>[q[0]*15*cs,q[1]])}
+function resample(p,M){const L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const T=L[L.length-1]||1,o=[];let j=0;for(let m=0;m<M;m++){const d=T*m/(M-1);while(j<p.length-2&&L[j+1]<d)j++;const sg=L[j+1]-L[j]||1,f=clamp((d-L[j])/sg);o.push([p[j][0]+(p[j+1][0]-p[j][0])*f,p[j][1]+(p[j+1][1]-p[j][1])*f])}return o}
+function normPts(p){const n=p.length;let mx=0,my=0;p.forEach(q=>{mx+=q[0];my+=q[1]});mx/=n;my/=n;let s=0;const o=p.map(q=>{const x=q[0]-mx,y=q[1]-my;s+=x*x+y*y;return[x,y]});s=Math.sqrt(s/n)||1;return o.map(q=>[q[0]/s,q[1]/s])}
+function d1(a,b){let C=0,S=0;for(let i=0;i<a.length;i++){C+=a[i][0]*b[i][0]+a[i][1]*b[i][1];S+=a[i][1]*b[i][0]-a[i][0]*b[i][1]}return Math.sqrt(Math.max(0,2-2*Math.sqrt(C*C+S*S)/a.length))}
+function shapeDist(pts,tpl){const a=normPts(resample(pts,32)),b=normPts(resample(tpl,32)),br=b.slice().reverse(),bf=b.map(q=>[-q[0],q[1]]);return Math.min(d1(a,b),d1(a,br),d1(a,bf),d1(a,bf.slice().reverse()))}
+const REALP=REAL.map(c=>({name:c.name,base:c.base,n:c.n,p:proj(c)}));
+const worldPts=idx=>idx.map(i=>[stars[i].u*50,stars[i].v*85]);   // same units on every screen
+function matchReal(idx){const P=worldPts(idx);let best=null;for(const t of REALP){if(Math.abs(idx.length-t.n)>1)continue;const d=shapeDist(P,t.p);if(!best||d<best.d)best={d:d,name:t.name,base:t.base}}
+ if(!best||best.d>.12)return null;best.sim=Math.round(100*(1-best.d/.5));best.pts=Math.round(best.base*best.sim/100);return best}
+const keyOf=idx=>'cc1:'+idx.slice().sort((a,b)=>a-b).join('-');   // same stars = same constellation, for every player
+
+/* ===== SHARED DATABASE (optional) =====
+   To remember constellation names across ALL players, create a free Supabase project, run
+   supabase-setup.sql in it, then paste your project URL and anon (public) key here.
+   Left empty, names and cards are saved on this device only. */
+const SUPABASE_URL='https://udiutdhtdnpfjwxbwbsy.supabase.co',SUPABASE_KEY='sb_publishable_H0APtNsmGsyWkqKjvBb92Q_tMt3JuZn';
+const REG='dcb_cc_registry',WAL='dcb_cc_wallet';
+const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+async function sb(path,opt){const c=new AbortController(),tm=setTimeout(()=>c.abort(),6000);
+ try{const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,Object.assign({signal:c.signal},opt,{headers:Object.assign({apikey:SUPABASE_KEY,'Content-Type':'application/json'},/^sb_/.test(SUPABASE_KEY)?{}:{Authorization:'Bearer '+SUPABASE_KEY},opt&&opt.headers)}));
+  if(!r.ok)throw new Error('HTTP '+r.status);const tx=await r.text();return tx?JSON.parse(tx):null}finally{clearTimeout(tm)}}
+const store={
+ async get(key){if(SUPABASE_URL){try{const j=await sb('constellations?key=eq.'+encodeURIComponent(key)+'&select=key,name&limit=1');return j&&j[0]||null}catch(e){console.warn('Shared database unreachable; using this device only.',e)}}return ls.get(REG,{})[key]||null},
+ async put(rec){if(SUPABASE_URL){try{await sb('constellations?on_conflict=key',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({key:rec.key,name:rec.name,path:rec.path})});const j=await sb('constellations?key=eq.'+encodeURIComponent(rec.key)+'&select=key,name&limit=1');if(j&&j[0])return j[0]}catch(e){console.warn('Could not save to the shared database; saved on this device.',e)}}
+  const r=ls.get(REG,{});if(!r[rec.key])r[rec.key]={key:rec.key,name:rec.name};ls.set(REG,r);return r[rec.key]}};
+
+/* ===== NAME CHECK: keeps names short, clean and safe for all ages ===== */
+const BLOCKED=['fuck','shit','bitch','cunt','nigg','fagg','whore','slut','rape','nazi','porn','retard','pedo'];
+function cleanName(raw){let s=String(raw||'').replace(/\s+/g,' ').trim();
+ if(s.length<3)return{ok:false,msg:'Please use at least 3 characters.'};if(s.length>28)return{ok:false,msg:'Please keep it to 28 characters.'};
+ if(!/^[\p{L}\p{N} '\u2019\-.!&]+$/u.test(s))return{ok:false,msg:'Please use letters, numbers and simple punctuation only.'};
+ if(/https?|www|\.com|\.net|\.org|@/i.test(s)||/\d{6,}/.test(s.replace(/\D+/g,'')))return{ok:false,msg:'Please choose a different name.'};
+ const f=s.toLowerCase().replace(/[0@]/g,'o').replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/[4]/g,'a').replace(/[5$]/g,'s').replace(/7/g,'t').replace(/[^a-z]/g,'');
+ if(BLOCKED.some(w=>f.includes(w)))return{ok:false,msg:'Please choose a different name.'};
+ return{ok:true,name:s}}
+
+/* ===== WALLET (cards you have collected; saved on this device) ===== */
+let wallet=ls.get(WAL,[]);
+const updWal=()=>{$('#walCnt').textContent=wallet.length};updWal();
+function addWallet(card){if(wallet.some(c=>c.key===card.key))return false;wallet.push(card);ls.set(WAL,wallet);updWal();return true}
+
+/* ===== CARD PICTURE ===== */
+function drawArt(c,idx){const g=c.getContext('2d'),w=c.width,h=c.height,bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#0a1240');bg.addColorStop(1,'#1b3080');g.fillStyle=bg;g.fillRect(0,0,w,h);
+ const r=mkrng(idx.length*977+idx[0]);for(let i=0;i<46;i++){g.globalAlpha=.2+r()*.5;g.fillStyle='#fff4dc';g.beginPath();g.arc(r()*w,r()*h,.6+r()*1.3*(w/400),0,6.28);g.fill()}g.globalAlpha=1;
+ const P=worldPts(idx),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),pad=Math.min(w,h)*.17,
+  sc=Math.min((w-2*pad)/Math.max(.001,x1-x0),(h-2*pad)/Math.max(.001,y1-y0)),ox=(w-(x1-x0)*sc)/2-x0*sc,oy=(h-(y1-y0)*sc)/2-y0*sc,Q=P.map(p=>[p[0]*sc+ox,p[1]*sc+oy]),u=w/420;
+ g.strokeStyle='rgba(240,212,150,.95)';g.lineWidth=Math.max(1.6,2.2*u);g.lineJoin=g.lineCap='round';g.shadowColor='rgba(216,184,120,.9)';g.shadowBlur=10*u;g.beginPath();Q.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.shadowBlur=0;
+ Q.forEach(q=>{const s=44*u;g.drawImage(glow,q[0]-s/2,q[1]-s/2,s,s);g.fillStyle='#fff6df';g.beginPath();g.arc(q[0],q[1],3.4*u,0,6.28);g.fill()})}
+
+/* ===== DISCOVERY CARD ===== */
+let cardCtx=null;
+const modalOpen=()=>!$('#cardov').hidden||!$('#walov').hidden;
+function setReal(m){const e=$('#cardReal');if(!m){e.hidden=true;return}e.hidden=false;e.innerHTML='It looks like <b></b>! <span></span>';e.querySelector('b').textContent=m.name;e.querySelector('span').textContent=m.sim+'% similar, worth '+m.pts+' points.'}
+function openCard(ctx){cardCtx=ctx;const ov=$('#cardov'),known=!!ctx.rec;ov.hidden=false;ov.classList.remove('pop');void ov.offsetWidth;ov.classList.add('pop');
+ drawArt($('#cardArt'),ctx.idx);setReal(ctx.match);
+ $('#cardKick').textContent=known?'Constellation discovered':'New constellation found!';
+ $('#cardNew').hidden=known;$('#cardKnown').hidden=!known;$('#cardErr').textContent='';$('#cardSave').disabled=false;
+ if(known)showKnown(ctx.rec.name,'Named by another explorer');else{$('#cardName').value='';setTimeout(()=>$('#cardName').focus({preventScroll:true}),700)}}
+function showKnown(name,sub){$('#cardNew').hidden=true;$('#cardKnown').hidden=false;$('#cardTitle').textContent=name;$('#cardSub').textContent=sub;
+ const b=$('#cardAdd'),has=wallet.some(c=>c.key===cardCtx.key);b.disabled=false;b.textContent=has?'Keep exploring':'Add to wallet';b.dataset.mode=has?'close':'add'}
+function collect(name){const m=cardCtx.match,added=addWallet({key:cardCtx.key,name:name,path:cardCtx.idx,pts:m?m.pts:0,real:m?m.name:'',sim:m?m.sim:0,ts:Date.now()});
+ showKnown(name,added?(m?'Added to your wallet! +'+m.pts+' points':'Added to your wallet!'):'Already in your wallet');const b=$('#cardAdd');b.textContent='Keep exploring';b.dataset.mode='close'}
+function closeCard(){$('#cardov').hidden=true;cardCtx=null}
+async function onComplete(c){await new Promise(r=>setTimeout(r,1000));const idx=c.n.map(n=>n.i);let rec=null;try{rec=await store.get(keyOf(idx))}catch(e){}openCard({idx:idx,key:keyOf(idx),match:matchReal(idx),rec:rec})}
+$('#cardSave').addEventListener('click',async()=>{const v=cleanName($('#cardName').value);if(!v.ok){$('#cardErr').textContent=v.msg;return}
+ const b=$('#cardSave');b.disabled=true;$('#cardErr').textContent='';const rec=await store.put({key:cardCtx.key,name:v.name,path:cardCtx.idx});
+ if(rec.name!==v.name)cardCtx.taken=rec.name;collect(rec.name);if(cardCtx.taken)$('#cardSub').textContent='Someone just named this one first. It is in your wallet as '+rec.name+'.'});
+$('#cardName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#cardSave').click()}});
+$('#cardAdd').addEventListener('click',()=>{if($('#cardAdd').dataset.mode==='close')closeCard();else collect(cardCtx.rec.name)});
+$('#cardX').addEventListener('click',closeCard);
+
+/* ===== WALLET PANEL ===== */
+function openWallet(){const g=$('#walGrid');g.textContent='';wallet.slice().reverse().forEach(c=>{const d=document.createElement('div');d.className='mini';const cv=document.createElement('canvas');cv.width=320;cv.height=230;drawArt(cv,c.path);d.appendChild(cv);
+  const h=document.createElement('h3');h.textContent=c.name;d.appendChild(h);if(c.real){const p=document.createElement('p');p.textContent=c.real+' \u00b7 '+c.sim+'% \u00b7 '+c.pts+' pts';d.appendChild(p)}g.appendChild(d)});
+ $('#walN').textContent=wallet.length;$('#walW').textContent=wallet.length===1?'card':'cards';$('#walP').textContent=wallet.reduce((a,c)=>a+(c.pts||0),0);$('#walEmpty').hidden=wallet.length>0;$('#walov').hidden=false}
+$('#walBtn').addEventListener('click',openWallet);$('#walX').addEventListener('click',()=>{$('#walov').hidden=true});
+$('#walov').addEventListener('click',e=>{if(e.target.id==='walov')$('#walov').hidden=true});
+
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function drawChar(x,fy,h,k,t){const s=h/110,sw=Math.sin(t*1.4),a=sw*1.2;
+ cx.save();cx.translate(x,fy);cx.scale(s,s);cx.lineCap='round';cx.lineJoin='round';
+ cx.fillStyle='rgba(2,4,20,.5)';cx.beginPath();cx.ellipse(0,1,15,3.5,0,0,6.28);cx.fill();
+ cx.strokeStyle='#ece7dc';cx.lineWidth=2.8;cx.shadowColor='rgba(216,184,120,.7)';cx.shadowBlur=8;
+ cx.beginPath();
+ cx.moveTo(0,-50);cx.lineTo(-8,-26);cx.lineTo(-9,-2);cx.lineTo(-14,-2);
+ cx.moveTo(0,-50);cx.lineTo(8,-26);cx.lineTo(9,-2);cx.lineTo(14,-2);
+ cx.moveTo(0,-50);cx.lineTo(0,-86+sw*.4);
+ cx.moveTo(0,-80);cx.lineTo(-13,-62+a);cx.lineTo(-14,-44+a);
+ cx.moveTo(0,-80);cx.lineTo(13,-62-a);cx.lineTo(14,-44-a);
+ cx.stroke();
+ const hy=-97+3*k;cx.beginPath();cx.ellipse(0,hy,10.5,10.5*(1-.1*k),0,0,6.28);cx.fillStyle='#0b1348';cx.fill();cx.stroke();
+ cx.restore()}
+
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+ const k=ease(clamp((t-T_TILT0)/(T_TILT1-T_TILT0))),hz0=H*.72,horizon=H*(.72+.17*k),S=Math.max(W/50,H*1.9/85),SKYH=85*S,off=(1-k)*(SKYH-hz0);
+ G.horizon=horizon;
+ for(let i=0;i<stars.length;i++){X[i]=W/2+(stars[i].u-.5)*50*S;Y[i]=stars[i].v*SKYH-off}
+ // sky
+ const sg=cx.createLinearGradient(0,horizon-H*.95,0,horizon);sg.addColorStop(0,'#03051a');sg.addColorStop(.55,'#0a1240');sg.addColorStop(1,'#27479f');cx.fillStyle=sg;cx.fillRect(0,0,W,H);
+ // stars (same pattern as the site background)
+ for(let i=0;i<stars.length;i++){const s=stars[i],x=X[i],y=Y[i];if(y<-10||y>horizon||x<-10||x>W+10)continue;const near=1-s.d,
+   a=(.4+.6*(.5+.5*Math.sin(t*1.3+s.ph)))*(.55+.45*near),r=.7+near*1.5;
+  cx.globalAlpha=a;cx.fillStyle='#fff4dc';cx.beginPath();cx.arc(x,y,r,0,6.28);cx.fill();
+  if(s.d<.14){cx.globalAlpha=a*.7;cx.drawImage(glow,x-12,y-12,24,24)}}
+ cx.globalAlpha=1;
+ drawCons(dt);
+ // shooting stars
+ if(!reduce&&t>=nextShoot){const a=.45+Math.random()*.3;shoot.push({x:W*(.2+Math.random()*.6),y:H*(.05+Math.random()*.25),vx:Math.cos(a)*W*.7,vy:Math.sin(a)*W*.7,l:1});nextShoot=t+(t<12?5:6+Math.random()*6)}
+ for(let i=shoot.length-1;i>=0;i--){const s=shoot[i];s.l-=dt*1.1;if(s.l<=0){shoot.splice(i,1);continue}s.x+=s.vx*dt;s.y+=s.vy*dt;
+  const g=cx.createLinearGradient(s.x,s.y,s.x-s.vx*.12,s.y-s.vy*.12);g.addColorStop(0,'rgba(255,244,214,'+s.l+')');g.addColorStop(1,'rgba(255,244,214,0)');cx.strokeStyle=g;cx.lineWidth=2;cx.beginPath();cx.moveTo(s.x,s.y);cx.lineTo(s.x-s.vx*.12,s.y-s.vy*.12);cx.stroke()}
+ // atmosphere glow on the horizon
+ cx.save();cx.translate(W/2,horizon);cx.scale(1,.32);const ag=cx.createRadialGradient(0,0,0,0,0,W*.8);ag.addColorStop(0,'rgba(100,160,240,.5)');ag.addColorStop(1,'rgba(100,160,240,0)');cx.fillStyle=ag;cx.fillRect(-W,-W,2*W,2*W);cx.restore();
+ // blue grassy planet surface (curved horizon) with grass swaying in the wind
+ const R=W*1.6,gh=H-horizon,curve=x=>R-Math.sqrt(R*R-(x-W/2)*(x-W/2)),tw=reduce?0:t;
+ cx.beginPath();cx.arc(W/2,horizon+R,R,0,6.28);const gg=cx.createLinearGradient(0,horizon,0,H);gg.addColorStop(0,'#2c4bb0');gg.addColorStop(.2,'#16226f');gg.addColorStop(1,'#050825');cx.fillStyle=gg;cx.fill();cx.lineWidth=2;cx.strokeStyle='rgba(150,195,255,.6)';cx.stroke();
+ if(rowKey!==W+'x'+H){rows=buildRows();rowKey=W+'x'+H}
+ for(let i=0;i<rows.length-1;i++)drawRow(i,horizon,gh,curve,tw);
+ // the character, seen from behind, looking up
+ drawChar(W/2,H*.965,Math.min(H*.3,320),k,t);
+ drawRow(rows.length-1,horizon,gh,curve,tw);
+ // vignette
+ const vg=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(3,5,26,0)');vg.addColorStop(1,'rgba(3,5,26,.5)');cx.fillStyle=vg;cx.fillRect(0,0,W,H);
+ // fade in from black
+ const fa=1-clamp(t/1.8);if(fa>0){cx.fillStyle='rgba(0,0,0,'+fa+')';cx.fillRect(0,0,W,H)}
+ // title card, then the game controls
+ const a=t>=T_TITLE&&t<T_TITLE_OFF,b=t>=T_END;
+ if(a!==titleOn){titleOn=a;$('#title').classList.toggle('show',a)}
+ if(b!==endOn){endOn=b;$('#bar').classList.toggle('show',b);$('#hint').classList.toggle('show',b&&hintOn);$('#skip').classList.toggle('ctl',b)}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+$('#skip').addEventListener('click',()=>{t=Math.max(t,T_END+.2)});
+$('#replay').addEventListener('click',()=>{t=0;shoot=[];nextShoot=4.4;clearSky();hintOn=true});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#cardov').hidden)closeCard();else if(!$('#walov').hidden)$('#walov').hidden=true;else $('#back').click()});
+})();
+</script>
+</body>
+</html>
