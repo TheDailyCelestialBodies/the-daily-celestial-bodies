@@ -77,10 +77,10 @@ h1{font-family:var(--serif);font-weight:700;font-size:clamp(2.6rem,8.5vw,5.8rem)
  <label for="nstars">Stars per constellation</label>
  <input type="range" id="nstars" min="2" max="12" step="1" value="5">
  <output id="nval" for="nstars">5</output>
- <span class="count">Completed: <b id="ccount">0</b></span>
+ <span class="count">Found: <b id="ccount">0</b></span>
  <button class="btn sm" id="walBtn" type="button">Wallet <b id="walCnt">0</b></button>
- <button class="btn sm" id="clear" type="button">Clear sky</button>
- <button class="btn sm" id="replay" type="button">Replay intro</button>
+ <button class="btn sm" id="clear" type="button">Clear Sky</button>
+ <button class="btn sm" id="replay" type="button">Replay Intro</button>
 </div>
 <p class="hint ctl" id="hint">Click the stars to connect them</p>
 
@@ -149,7 +149,7 @@ function drawRow(i,horizon,gh,curve,tw){const r=rows[i];cx.fillStyle=r.col;cx.be
   cx.moveTo(x-wd,y);cx.quadraticCurveTo(x-wd*.4+bend*.45,y-h*.6,x+bend,y-h);cx.quadraticCurveTo(x+wd*.4+bend*.55,y-h*.6,x+wd,y)}
  cx.fill()}
 
-const T_TILT0=1.6,T_TILT1=10.5,T_TITLE=8,T_TITLE_OFF=14.5,T_END=12;
+const T_TILT0=1.6,T_TILT1=10.5,T_TITLE=7,T_TITLE_OFF=11.2,T_END=12.9;
 let t=reduce?T_END+1:0,titleOn=false,endOn=false,shoot=[],nextShoot=4.4,last=performance.now();
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 
@@ -157,20 +157,36 @@ const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>x<.5?4*x*x*x:1-Math.p
 let limit=5;try{const v=+localStorage.getItem('dcb_cc_n');if(v>=2&&v<=12)limit=v}catch(e){}
 const cons=[];let cur=null,completed=0,hov=-1,hintOn=true;const G={horizon:0},X=new Float32Array(600),Y=new Float32Array(600),hl={};
 $('#nstars').value=limit;$('#nval').textContent=limit;
-function nearest(mx,my){if(t<T_TILT1+.3||modalOpen())return -1;let best=-1,bd=56*56;
+function nearest(mx,my){if(t<T_END||modalOpen())return -1;let best=-1,bd=56*56;
  for(let i=0;i<stars.length;i++){const x=X[i],y=Y[i];if(y<10||y>G.horizon-8||x<0||x>W)continue;const d=(x-mx)*(x-mx)+(y-my)*(y-my);if(d<bd){bd=d;best=i}}
  return best}
-function finishCur(){cur.done=true;cur.dt=t;completed++;$('#ccount').textContent=completed;onComplete(cur)}
+function finishCur(){setTimeout(armsClear,1300);cur.done=true;cur.dt=t;completed++;$('#ccount').textContent=completed;onComplete(cur)}
 function addNode(i){if(!cur||cur.done){cur={n:[],done:false};cons.push(cur)}
  if(cur.n.some(n=>n.i===i))return;cur.n.push({i:i,b:t});
  if(hintOn){hintOn=false;$('#hint').classList.remove('show')}
- if(cur.n.length>=limit)finishCur()}
-function clearSky(){cons.length=0;cur=null;completed=0;$('#ccount').textContent=0}
+ armsClick(cur);if(cur.n.length>=limit)finishCur()}
+function clearSky(){armsClear();cons.length=0;cur=null;completed=0;$('#ccount').textContent=0}
 cv.addEventListener('click',e=>{const i=nearest(e.clientX,e.clientY);if(i>=0)addNode(i)});
 cv.addEventListener('pointermove',e=>{hov=nearest(e.clientX,e.clientY);cv.style.cursor=hov>=0?'pointer':''});
 $('#nstars').addEventListener('input',e=>{limit=+e.target.value;$('#nval').textContent=limit;try{localStorage.setItem('dcb_cc_n',limit)}catch(er){}
  if(cur&&!cur.done&&cur.n.length>=limit)finishCur()});
 $('#clear').addEventListener('click',clearSky);
+
+/* ===== THE CHARACTER'S HANDS =====
+   First star: the nearer hand points at it. Next star: if the other hand is nearer, the first hand stays put
+   and the other hand draws the line from the first star to the new one; if the same hand is nearer, it draws it. */
+const hands={L:{raise:0,ang:-2.2,tgt:-1,dr:null},R:{raise:0,ang:-.9,tgt:-1,dr:null}};
+const sideOf=i=>X[i]<W/2?'L':'R';
+function armsClear(){for(const k of['L','R']){hands[k].tgt=-1;hands[k].dr=null}}
+function armsClick(c){const n=c.n,q=n[n.length-1];
+ if(n.length===1){armsClear();hands[sideOf(q.i)].tgt=q.i;return}
+ const p=n[n.length-2].i,want=sideOf(q.i),other=want==='L'?'R':'L',holder=hands.L.tgt===p?'L':hands.R.tgt===p?'R':null;
+ hands[want].dr={from:p,to:q.i,t0:q.b,dur:.8};hands[want].tgt=q.i;
+ if(holder!==other)hands[other].tgt=-1}
+function updHands(dt,sx,sy){for(const k of['L','R']){const h=hands[k];let rt=0,at=h.ang;
+  if(h.dr){const d=h.dr,pr=clamp((t-d.t0)/d.dur),px=X[d.from]+(X[d.to]-X[d.from])*pr,py=Y[d.from]+(Y[d.to]-Y[d.from])*pr;at=Math.atan2(py-sy,px-sx);rt=1;if(pr>=1)h.dr=null}
+  else if(h.tgt>=0){at=Math.atan2(Y[h.tgt]-sy,X[h.tgt]-sx);rt=1}
+  let da=at-h.ang;da=Math.atan2(Math.sin(da),Math.cos(da));h.ang+=da*Math.min(1,dt*(h.dr?18:12));h.raise+=(rt-h.raise)*Math.min(1,dt*7)}}
 
 const elastic=x=>x<=0?0:x>=1?1:Math.pow(2,-10*x)*Math.sin((x*10-.75)*2.0944)+1;
 function drawCons(dt){cx.lineCap='round';
@@ -180,7 +196,7 @@ function drawCons(dt){cx.lineCap='round';
   const v=hl[k],i=+k,gs=16+26*v;cx.globalAlpha=.95*v;cx.drawImage(glow,X[i]-gs/2,Y[i]-gs/2,gs,gs);cx.fillStyle='#fff6df';cx.beginPath();cx.arc(X[i],Y[i],1.4+1.6*v,0,6.28);cx.fill()}
  cx.globalAlpha=1;
  for(const c of cons){for(let j=0;j<c.n.length;j++){const n=c.n[j],x=X[n.i],y=Y[n.i],age=t-n.b;
-  if(j>0){const p=c.n[j-1].i,px=X[p],py=Y[p],pr=clamp(age/.5);cx.strokeStyle='rgba(240,212,150,.92)';cx.lineWidth=1.7;cx.shadowColor='rgba(216,184,120,.9)';cx.shadowBlur=8;cx.beginPath();cx.moveTo(px,py);cx.lineTo(px+(x-px)*pr,py+(y-py)*pr);cx.stroke();cx.shadowBlur=0}
+  if(j>0){const p=c.n[j-1].i,px=X[p],py=Y[p],pr=clamp(age/.8);cx.strokeStyle='rgba(240,212,150,.92)';cx.lineWidth=1.7;cx.shadowColor='rgba(216,184,120,.9)';cx.shadowBlur=8;cx.beginPath();cx.moveTo(px,py);cx.lineTo(px+(x-px)*pr,py+(y-py)*pr);cx.stroke();cx.shadowBlur=0}
   // click: glow pops in with an elastic bounce, like the home page
   const pulse=c.done?Math.max(0,1-(t-c.dt)/1.4):0,gs=(36+5*Math.sin(t*2+j))*elastic(age/1.2)*(1+pulse*.9);
   if(gs>0){cx.globalAlpha=.95;cx.drawImage(glow,x-gs/2,y-gs/2,gs,gs);cx.globalAlpha=1;cx.fillStyle='#fff6df';cx.beginPath();cx.arc(x,y,Math.min(3.2,age*10),0,6.28);cx.fill()}}}}
@@ -282,9 +298,13 @@ function drawChar(x,fy,h,k,t){const s=h/110,sw=Math.sin(t*1.4),a=sw*1.2;
  cx.moveTo(0,-50);cx.lineTo(-8,-26);cx.lineTo(-9,-2);cx.lineTo(-14,-2);
  cx.moveTo(0,-50);cx.lineTo(8,-26);cx.lineTo(9,-2);cx.lineTo(14,-2);
  cx.moveTo(0,-50);cx.lineTo(0,-86+sw*.4);
- cx.moveTo(0,-80);cx.lineTo(-13,-62+a);cx.lineTo(-14,-44+a);
- cx.moveTo(0,-80);cx.lineTo(13,-62-a);cx.lineTo(14,-44-a);
+ const tips=[];
+ for(const sd of['L','R']){const hd=hands[sd],sg=sd==='L'?-1:1,aa=sd==='L'?a:-a,r=hd.raise*hd.raise*(3-2*hd.raise),
+  rx=sg*14,ry=-44+aa,ex=sg*13,ey=-62+aa,px=Math.cos(hd.ang)*37,py=-80+Math.sin(hd.ang)*37,mx=Math.cos(hd.ang)*19,my=-80+Math.sin(hd.ang)*19,
+  tx=rx+(px-rx)*r,ty=ry+(py-ry)*r,elx=ex+(mx-ex)*r,ely=ey+(my-ey)*r;
+  cx.moveTo(0,-80);cx.lineTo(elx,ely);cx.lineTo(tx,ty);if(r>.5)tips.push([tx,ty,r])}
  cx.stroke();
+ tips.forEach(p=>{cx.fillStyle='rgba(255,246,223,'+p[2]+')';cx.beginPath();cx.arc(p[0],p[1],2.8,0,6.28);cx.fill()});
  const hy=-97+3*k;cx.beginPath();cx.ellipse(0,hy,10.5,10.5*(1-.1*k),0,0,6.28);cx.fillStyle='#0b1348';cx.fill();cx.stroke();
  cx.restore()}
 
@@ -313,7 +333,8 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
  if(rowKey!==W+'x'+H){rows=buildRows();rowKey=W+'x'+H}
  for(let i=0;i<rows.length-1;i++)drawRow(i,horizon,gh,curve,tw);
  // the character, seen from behind, looking up
- drawChar(W/2,H*.965,Math.min(H*.3,320),k,t);
+ const chH=Math.min(H*.3,320),chS=chH/110;updHands(dt,W/2,H*.965-80*chS);
+ drawChar(W/2,H*.965,chH,k,t);
  drawRow(rows.length-1,horizon,gh,curve,tw);
  // vignette
  const vg=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(3,5,26,0)');vg.addColorStop(1,'rgba(3,5,26,.5)');cx.fillStyle=vg;cx.fillRect(0,0,W,H);
